@@ -1,0 +1,37 @@
+# 生产环境 Docker Compose 配置
+# 这个文件用于从 Docker 镜像仓库拉取镜像部署
+version: '3.8'
+
+services:
+  app:
+    # 从 Docker Hub 或其他镜像仓库拉取镜像
+    # 替换 YOUR_DOCKERHUB_USERNAME 为你的 Docker Hub 用户名
+    image: YOUR_DOCKERHUB_USERNAME/nekoapi-token-app:latest
+    
+    # 设置容器的名称
+    container_name: nekoapi-token-container
+    
+    # 设置重启策略
+    restart: unless-stopped
+    
+    # 端口映射
+    ports:
+      # 将主机的 80 端口映射到容器的 80 端口
+      # 如果您服务器的 80 端口被占用，可以修改主机端口，例如 "8080:80"
+      - "80:80"
+    
+    # 环境变量配置
+    # 在生产环境中，建议使用环境变量而不是 .env 文件
+    environment:
+      - REACT_APP_SHOW_DETAIL=${REACT_APP_SHOW_DETAIL:-true}
+      - REACT_APP_SHOW_BALANCE=${REACT_APP_SHOW_BALANCE:-true}
+      - REACT_APP_BASE_URL=${REACT_APP_BASE_URL}
+      - REACT_APP_SHOW_ICONGITHUB=${REACT_APP_SHOW_ICONGITHUB:-false}
+    
+    # 可选：添加健康检查
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
